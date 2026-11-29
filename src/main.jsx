@@ -47,11 +47,19 @@ function App() {
   const ynTap = useRef(null);   // lets the big Yes / No buttons answer the question
   const greeted = useRef(false);
   const fileRef = useRef(null);
-  const bottomRef = useRef(null);
+  const chatRef = useRef(null);   // whole chat card
+  const bodyRef = useRef(null);   // scrolling message list
   const t = COPY[lang];
   const k = lang.slice(0, 2);
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
+  // When a message arrives (and is spoken): show the chat card on screen, with the newest message
+  // visible. Scroll only the message list itself, never jump the page to the very bottom.
+  useEffect(() => {
+    if (!messages.length) return;
+    const body = bodyRef.current;
+    body?.scrollTo({ top: body.scrollHeight, behavior: 'smooth' });
+    chatRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [messages]);
   useEffect(() => () => voice.stop(), [voice]);
 
   const add = (m) => setMessages((x) => [...x, m]);
@@ -235,7 +243,7 @@ function App() {
       let local = null;
       try { local = await localColourCheck(img.url); } catch { /* fall through */ }
       if (!local) { await say(code, ui.photoFail[k]); return finish(id); }
-      if (errCode === 'no_key') setNotice('AI photo analysis is off (no ANTHROPIC_API_KEY on the server). Using a basic colour check instead.');
+      if (errCode === 'no_key') setNotice('Photo check runs on your phone (free, colour-based). Optional: add ANTHROPIC_API_KEY on the server for full AI photo analysis.');
       if (local.status === 'retake') { await say(code, ui.localRetake[k]); return finish(id); }
       await say(code, ui.localNote[k]);
       if (id !== run.current) return;
@@ -310,9 +318,9 @@ function App() {
           </button>
         </section>
 
-        <section className="chat-card">
+        <section className="chat-card" ref={chatRef}>
           <div className="chat-heading"><div><h2>Ask Farm Buddy</h2><p>{t.intro}</p></div><span className="online"><i></i> Demo mode</span></div>
-          <div className="chat-body" aria-live="polite">
+          <div className="chat-body" ref={bodyRef} aria-live="polite">
             {messages.length === 0 ? (
               <div className="welcome">
                 <div className="welcome-icon">🌿</div>
@@ -333,7 +341,6 @@ function App() {
                 </div>
               </div>
             ))}
-            <div ref={bottomRef} />
           </div>
 
           <div className="composer">
@@ -341,6 +348,7 @@ function App() {
             <div className="input-row">
               <button className="photo-button" onClick={() => fileRef.current?.click()} title={t.photo}>📷</button>
               <input type="file" ref={fileRef} accept="image/*" onChange={onPhoto} hidden />
+              <button className="photo-button mic-inline" data-phase={phase} onClick={onMic} title={status} aria-label={status}>{phase === 'listening' ? '🎙️' : phase === 'speaking' ? '⏹' : '🎤'}</button>
               <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} placeholder={t.placeholder} rows="1" aria-label="Your crop question" />
               <button className="send-button" onClick={() => submit()} disabled={!input.trim()} title={t.analyze}>➤</button>
             </div>
