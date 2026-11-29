@@ -66,7 +66,7 @@ button,input,textarea,select{font:inherit}
 .chat-heading p{font-size:13px;color:var(--muted);margin:6px 0 0}
 .online{flex-shrink:0;font-size:12px;font-weight:800;color:var(--forest);background:var(--leaf-soft);padding:8px 12px;border-radius:20px}
 .online i{display:inline-block;width:7px;height:7px;background:var(--leaf);border-radius:50%;margin-right:7px}
-.chat-body{padding:24px;min-height:300px;max-height:520px;overflow-y:auto;background:#fafdf8}
+.chat-body{padding:24px;min-height:300px;max-height:min(520px,calc(100dvh - 250px));overflow-y:auto;background:#fafdf8}
 .welcome{text-align:center;max-width:540px;margin:12px auto 20px}
 .welcome-icon{font-size:34px;background:var(--leaf-soft);width:70px;height:70px;border-radius:23px;display:grid;place-items:center;margin:auto}
 .welcome h3{font-size:20px;font-weight:900;margin:18px 0 8px}
@@ -197,3 +197,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.7;paddi
 .hero-photo{display:inline-flex;align-items:center;gap:10px;margin-top:16px;min-height:60px;padding:0 24px;border:0;border-radius:20px;background:var(--hat);color:#2e1a00;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 6px 0 var(--hat-dark)}
 .hero-photo:active{transform:translateY(4px);box-shadow:0 2px 0 var(--hat-dark)}
 .hero-photo:disabled{opacity:.6;cursor:wait}
+
+/* chat is scrolled into view when a message arrives; keep a little space above it,
+   and let the whole card (messages + input) fit on a phone screen */
+.chat-card{scroll-margin-top:10px}
+@media(max-width:760px){.chat-body{min-height:200px}}
+/* mic inside the chat box, so farmers can keep talking without scrolling up */
+.mic-inline[data-phase="listening"]{background:var(--hat);color:#2e1a00;animation:nudge 1s ease-in-out infinite}
+.mic-inline[data-phase="speaking"]{background:var(--leaf-soft)}
